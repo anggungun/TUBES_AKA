@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Binary Search Analyzer — Iteratif vs Rekursif</title>
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Chart.js 4.4.1 disimpan lokal agar aplikasi tetap berjalan tanpa internet -->
+  <script src="vendor/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#beranda" class="brand"><span class="brand-mark">log n</span> Binary Search Analyzer</a>
+      <nav class="nav">
+        <a href="#beranda">Beranda</a>
+        <a href="#simulasi">Simulasi</a>
+        <a href="#benchmark">Benchmark</a>
+        <a href="#analisis">Analisis</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= FITUR 1: HALAMAN UTAMA ================= -->
+    <section id="beranda" class="section hero">
+      <div class="container">
+        <p class="eyebrow">Tugas Besar Analisis Kompleksitas Algoritma · 2026/2027</p>
+        <h1>Binary Search Iteratif vs Rekursif</h1>
+        <p class="lead">Aplikasi untuk mencari data siswa berdasarkan nilai akhir (<code>final_score</code>) yang sudah diurutkan,
+          lalu membandingkan running time kedua implementasi Binary Search pada berbagai ukuran input.</p>
+        <div class="hero-actions">
+          <a href="#simulasi" class="btn btn-primary">Mulai Simulasi</a>
+          <a href="#benchmark" class="btn btn-ghost">Jalankan Benchmark</a>
+        </div>
+
+        <div class="grid grid-4 stats" id="dataset-stats">
+          <div class="stat"><span class="stat-label">Total data</span><span class="stat-value" id="stat-total">–</span></div>
+          <div class="stat"><span class="stat-label">Rentang final score</span><span class="stat-value" id="stat-range">–</span></div>
+          <div class="stat"><span class="stat-label">Nilai unik</span><span class="stat-value" id="stat-unique">–</span></div>
+          <div class="stat"><span class="stat-label">Kompleksitas waktu</span><span class="stat-value">O(log n)</span></div>
+        </div>
+
+        <div class="grid grid-2">
+          <article class="card">
+            <h3>Dataset</h3>
+            <p><strong>Students Performance in Exams</strong> (Kaggle) — nilai matematika, membaca, dan menulis 1.000 siswa.</p>
+            <p class="formula">final_score = (math + reading + writing) / 3</p>
+            <p class="muted small">Data diurutkan ascending berdasarkan final_score sebelum pencarian. Dataset tidak memiliki nama siswa, sehingga identitas memakai ID urutan baris asli (S0001–S1000).
+              <a href="https://www.kaggle.com/datasets/spscientist/students-performance-in-exams" target="_blank" rel="noopener">Sumber dataset</a></p>
+          </article>
+          <article class="card">
+            <h3>Kompleksitas Binary Search</h3>
+            <p>Setiap langkah membuang separuh area pencarian, sehingga jumlah langkah maksimum = ⌊log₂ n⌋ + 1.</p>
+            <table class="mini">
+              <tr><td>Best case</td><td>O(1)</td></tr>
+              <tr><td>Average case</td><td>O(log n)</td></tr>
+              <tr><td>Worst case</td><td>O(log n)</td></tr>
+              <tr><td>Ruang iteratif / rekursif</td><td>O(1) / O(log n)</td></tr>
+            </table>
+          </article>
+          <article class="card">
+            <h3><span class="dot dot-iter"></span>Binary Search Iteratif</h3>
+            <p>Menggunakan perulangan <code>while low &lt;= high</code>. Nilai <code>mid</code> dibandingkan dengan target, lalu <code>low</code> atau <code>high</code> digeser sehingga area pencarian menyempit.</p>
+          </article>
+          <article class="card">
+            <h3><span class="dot dot-rec"></span>Binary Search Rekursif</h3>
+            <p>Fungsi memanggil dirinya sendiri pada separuh kiri atau kanan. Base case: <code>low &gt; high</code> (tidak ditemukan) atau <code>arr[mid] == target</code>. Recurrence: T(n) = T(n/2) + O(1).</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= FITUR 2–4: SIMULASI PENCARIAN ================= -->
+    <section id="simulasi" class="section">
+      <div class="container">
+        <h2>Simulasi Pencarian</h2>
+        <p class="muted">Pilih algoritma, tentukan input size (n), lalu masukkan target final score.</p>
+
+        <form id="search-form" class="card form" novalidate>
+          <div class="field">
+            <label>Algoritma</label>
+            <div class="segmented" role="radiogroup">
+              <label><input type="radio" name="s-algo" value="iterative"><span>Iteratif</span></label>
+              <label><input type="radio" name="s-algo" value="recursive"><span>Rekursif</span></label>
+              <label><input type="radio" name="s-algo" value="both" checked><span>Bandingkan keduanya</span></label>
+            </div>
+          </div>
+          <div class="grid grid-2">
+            <div class="field">
+              <label for="s-n">Input size (n)</label>
+              <input type="number" id="s-n" min="1" step="1" value="1000" required>
+              <div class="chips" data-target="s-n">
+                <button type="button" data-v="10">10</button><button type="button" data-v="50">50</button>
+                <button type="button" data-v="100">100</button><button type="button" data-v="500">500</button>
+                <button type="button" data-v="1000">1.000</button>
+              </div>
+              <p class="hint" id="s-n-hint">Maksimal sesuai jumlah data.</p>
+            </div>
+            <div class="field">
+              <label for="s-target">Target final score</label>
+              <input type="number" id="s-target" step="0.01" min="0" max="100" placeholder="contoh: 72.67" required>
+              <p class="hint">final_score berupa kelipatan 1/3, dibulatkan 2 desimal (mis. 72.67, 85.33, 90.00).</p>
+            </div>
+          </div>
+          <div class="hint small">Subset n diambil berjarak sama dari data yang sudah terurut, sehingga tetap terurut dan mewakili rentang nilai terendah–tertinggi.</div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="search-btn">Cari</button>
+          </div>
+          <div class="alert" id="search-error" hidden></div>
+        </form>
+
+        <div id="search-result" class="result-area" hidden></div>
+      </div>
+    </section>
+
+    <!-- ================= FITUR 5–6: BENCHMARK ================= -->
+    <section id="benchmark" class="section alt">
+      <div class="container">
+        <h2>Benchmark Running Time</h2>
+        <p class="muted">Kedua algoritma diuji pada data, target, dan ukuran input yang sama. Running time = median per pencarian dari pengulangan berkali-kali (<code>time.perf_counter_ns</code>), di luar baca CSV, pengurutan, HTTP, dan rendering.</p>
+
+        <form id="bench-form" class="card form" novalidate>
+          <div class="grid grid-2">
+            <div class="field">
+              <label>Algoritma</label>
+              <div class="segmented" role="radiogroup">
+                <label><input type="radio" name="b-algo" value="iterative"><span>Iteratif</span></label>
+                <label><input type="radio" name="b-algo" value="recursive"><span>Rekursif</span></label>
+                <label><input type="radio" name="b-algo" value="both" checked><span>Keduanya</span></label>
+              </div>
+            </div>
+            <div class="field">
+              <label for="b-scenario">Skenario</label>
+              <select id="b-scenario">
+                <option value="best">Best case — target di posisi tengah (1 langkah)</option>
+                <option value="average" selected>Average case — rata-rata mencari setiap elemen</option>
+                <option value="worst">Worst case — target tidak ditemukan, langkah maksimum</option>
+                <option value="custom">Custom — target final score pilihan</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-3">
+            <div class="field span-2">
+              <label for="b-sizes">Daftar input size (pisahkan dengan koma)</label>
+              <input type="text" id="b-sizes" value="1, 10, 20, 50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000">
+              <div class="chips" id="size-presets">
+                <button type="button" data-v="10, 50, 100, 500, 1000">Ringkas</button>
+                <button type="button" data-v="1, 10, 20, 50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000">Lengkap</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="b-repeats">Pengulangan</label>
+              <input type="number" id="b-repeats" min="1" max="2000" value="300">
+            </div>
+          </div>
+          <div class="field" id="b-target-field" hidden>
+            <label for="b-target">Target final score (custom)</label>
+            <input type="number" id="b-target" step="0.01" min="0" max="100" placeholder="contoh: 72.67">
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="bench-btn">Jalankan Benchmark</button>
+            <span class="hint" id="bench-status"></span>
+          </div>
+          <div class="alert" id="bench-error" hidden></div>
+        </form>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Tabel Perbandingan Running Time</h3>
+            <span class="badge" id="bench-meta">Belum ada data</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data" id="bench-table">
+              <thead>
+                <tr>
+                  <th>Input Size (n)</th>
+                  <th>Target</th>
+                  <th>Iteratif (ms)</th>
+                  <th>Rekursif (ms)</th>
+                  <th>Iteratif Steps</th>
+                  <th>Rekursif Steps</th>
+                  <th>Selisih (Rek − Iter)</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody><tr><td colspan="8" class="empty">Jalankan benchmark untuk mengisi tabel.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Grafik Running Time vs Input Size</h3>
+          </div>
+          <div class="chart-box"><canvas id="bench-chart"></canvas></div>
+          <p class="hint small">Sumbu X: input size (n). Sumbu Y: running time median per pencarian (ms). Data grafik diambil langsung dari hasil benchmark di atas.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ANALISIS TEORITIS ================= -->
+    <section id="analisis" class="section">
+      <div class="container">
+        <h2>Analisis Kompleksitas Teoritis</h2>
+        <div class="table-wrap card">
+          <table class="data">
+            <thead><tr><th>Aspek</th><th>Iteratif</th><th>Rekursif</th></tr></thead>
+            <tbody>
+              <tr><td>Best case</td><td>Θ(1) — ditemukan di mid pertama</td><td>Θ(1) — base case pada panggilan pertama</td></tr>
+              <tr><td>Average case</td><td>Θ(log n)</td><td>Θ(log n)</td></tr>
+              <tr><td>Worst case</td><td>Θ(log n), ⌊log₂ n⌋+1 iterasi</td><td>Θ(log n), ⌊log₂ n⌋+1 langkah (+1 panggilan base case)</td></tr>
+              <tr><td>Time complexity</td><td>O(log n)</td><td>T(n) = T(n/2) + O(1) ⇒ O(log n)</td></tr>
+              <tr><td>Space complexity</td><td>O(1)</td><td>O(log n) — call stack</td></tr>
+              <tr><td>Penggunaan memori</td><td>Hanya variabel low, high, mid</td><td>Satu stack frame per panggilan rekursif</td></tr>
+              <tr><td>Karakteristik</td><td>Tanpa overhead pemanggilan fungsi</td><td>Ada overhead function call; lebih dekat dengan definisi divide &amp; conquer</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="muted">Kedua implementasi memiliki kelas kompleksitas waktu yang sama. Perbedaan running time aktual berasal dari faktor konstanta seperti overhead pemanggilan fungsi di interpreter Python, bukan dari perbedaan kelas kompleksitas.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">Binary Search Analyzer · Analisis Kompleksitas Algoritma · Python Flask + Vanilla JS + Chart.js</div>
+  </footer>
+
+  <script src="js/app.js"></script>
+  <script src="js/chart.js"></script>
+  <script src="js/benchmark.js"></script>
+</body>
+</html>
